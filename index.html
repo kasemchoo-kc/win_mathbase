@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Base Quest: ภารกิจแปลงเลขฐาน</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --warn:#f59e0b;
+      --soft:#eff6ff;
+      --shadow:0 10px 28px rgba(31,41,55,.10);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left,#dbeafe 0,#f6f7fb 34%,#f6f7fb 100%);
+      color:var(--ink);
+      line-height:1.55;
+    }
+    header{
+      padding:28px 18px 16px;
+      text-align:center;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(1.7rem,4vw,3rem);
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin:8px auto 0;
+      color:var(--muted);
+      max-width:760px;
+    }
+    .wrap{
+      width:min(1160px,94vw);
+      margin:0 auto 40px;
+    }
+    .tabs{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:center;
+      margin:18px 0 22px;
+    }
+    .tab-btn, button{
+      border:0;
+      border-radius:999px;
+      padding:11px 16px;
+      cursor:pointer;
+      font-weight:700;
+      background:#fff;
+      color:var(--ink);
+      box-shadow:0 4px 14px rgba(31,41,55,.08);
+      transition:.18s ease;
+    }
+    .tab-btn:hover, button:hover{transform:translateY(-1px)}
+    .tab-btn.active{
+      background:var(--primary);
+      color:#fff;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+    }
+    .card{
+      background:rgba(255,255,255,.94);
+      border:1px solid rgba(229,231,235,.9);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+    .card h2,.card h3{margin-top:0}
+    .panel{display:none}
+    .panel.active{display:block}
+    label{
+      font-weight:700;
+      display:block;
+      margin:10px 0 6px;
+    }
+    input, select{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:13px 14px;
+      font-size:1rem;
+      background:#fff;
+      color:var(--ink);
+    }
+    input:focus, select:focus{
+      outline:3px solid #bfdbfe;
+      border-color:#60a5fa;
+    }
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      align-items:end;
+    }
+    .primary{
+      background:var(--primary);
+      color:#fff;
+    }
+    .primary:hover{background:var(--primary-dark)}
+    .ghost{
+      background:#eef2ff;
+      color:#3730a3;
+    }
+    .result-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      margin-top:12px;
+    }
+    .result-box{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:13px;
+      background:#f9fafb;
+      min-height:92px;
+    }
+    .base-label{
+      font-size:.86rem;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+    .big{
+      font-size:1.45rem;
+      font-weight:900;
+      word-break:break-all;
+    }
+    .note{
+      background:var(--soft);
+      border-left:5px solid var(--primary);
+      padding:12px 14px;
+      border-radius:12px;
+      color:#1e3a8a;
+    }
+    .error{
+      background:#fef2f2;
+      border-left:5px solid var(--bad);
+      color:#991b1b;
+      padding:12px 14px;
+      border-radius:12px;
+      margin-top:12px;
+    }
+    .success{
+      background:#ecfdf5;
+      border-left:5px solid var(--good);
+      color:#065f46;
+      padding:12px 14px;
+      border-radius:12px;
+      margin-top:12px;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space:pre-wrap;
+      background:#111827;
+      color:#f9fafb;
+      padding:14px;
+      border-radius:14px;
+      overflow:auto;
+    }
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+    }
+    .table th,.table td{
+      padding:11px 12px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+    }
+    .table tr:last-child td{border-bottom:0}
+    .table th{
+      background:#f3f4f6;
+    }
+    .digit-map{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:12px;
+    }
+    .digit-card{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      min-width:90px;
+      text-align:center;
+    }
+    .digit-card .place{
+      color:var(--muted);
+      font-size:.85rem;
+    }
+    .digit-card .digit{
+      font-size:1.35rem;
+      font-weight:900;
+    }
+    .digit-card .value{
+      font-weight:700;
+      color:var(--primary);
+    }
+    .builder{
+      display:grid;
+      gap:10px;
+      margin:16px 0;
+    }
+    .builder-row{
+      display:grid;
+      grid-template-columns:80px repeat(8, minmax(44px,1fr));
+      gap:8px;
+      align-items:center;
+    }
+    .builder-label{
+      color:var(--muted);
+      font-weight:700;
+    }
+    .chip{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:14px;
+      padding:10px 6px;
+      text-align:center;
+      user-select:none;
+    }
+    .chip.digit-select{
+      cursor:pointer;
+      font-weight:900;
+    }
+    .chip.digit-select.active{
+      background:var(--primary);
+      color:white;
+      border-color:var(--primary);
+    }
+    .quiz-card{
+      border:1px dashed #c7d2fe;
+      background:#eef2ff;
+      border-radius:18px;
+      padding:18px;
+      margin-top:12px;
+    }
+    .score{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .pill{
+      background:#f3f4f6;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:8px 12px;
+      font-weight:700;
+    }
+    .footer{
+      text-align:center;
+      color:var(--muted);
+      padding:18px;
+    }
+    @media(max-width:850px){
+      .grid,.row{grid-template-columns:1fr}
+      .result-grid{grid-template-columns:1fr 1fr}
+      .builder-row{
+        grid-template-columns:1fr;
+      }
+      .chip{min-height:42px}
+    }
+    @media(max-width:520px){
+      .result-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Base Quest: ภารกิจแปลงเลขฐาน</h1>
+    <p class="subtitle">เรียนรู้เลขฐาน 2, 5, 10 และ 16 ผ่านตัวแปลงเลขฐาน ค่าประจำหลัก แบบฝึกหัด และเกมสร้างตัวเลข</p>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs" aria-label="เมนูหลัก">
+      <button class="tab-btn active" data-tab="learn">1. เรียนรู้</button>
+      <button class="tab-btn" data-tab="convert">2. ตัวแปลง</button>
+      <button class="tab-btn" data-tab="builder">3. เกมสร้างเลข</button>
+      <button class="tab-btn" data-tab="quiz">4. แบบฝึกหัด</button>
+    </nav>
+
+    <section id="learn" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>เลขฐานคืออะไร?</h2>
+          <p>เลขฐาน คือ ระบบการเขียนจำนวนโดยกำหนดว่า “แต่ละหลักนับครบกี่ตัวแล้วต้องทดไปหลักถัดไป”</p>
+          <div class="note">
+            หลักจำง่าย: <strong>ฐาน N ใช้ตัวเลขได้ตั้งแต่ 0 ถึง N−1</strong>
+          </div>
+          <table class="table" style="margin-top:14px">
+            <thead><tr><th>ฐาน</th><th>ตัวเลขที่ใช้ได้</th><th>ตัวอย่าง</th></tr></thead>
+            <tbody>
+              <tr><td>ฐาน 2</td><td>0, 1</td><td>1011₂</td></tr>
+              <tr><td>ฐาน 5</td><td>0, 1, 2, 3, 4</td><td>234₅</td></tr>
+              <tr><td>ฐาน 10</td><td>0–9</td><td>234₁₀</td></tr>
+              <tr><td>ฐาน 16</td><td>0–9, A–F</td><td>2F₁₆</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>ตัวอย่างค่าเดียวกันในหลายฐาน</h2>
+          <table class="table">
+            <thead><tr><th>ฐาน 10</th><th>ฐาน 2</th><th>ฐาน 5</th><th>ฐาน 16</th></tr></thead>
+            <tbody>
+              <tr><td>13</td><td>1101₂</td><td>23₅</td><td>D₁₆</td></tr>
+              <tr><td>25</td><td>11001₂</td><td>100₅</td><td>19₁₆</td></tr>
+              <tr><td>31</td><td>11111₂</td><td>111₅</td><td>1F₁₆</td></tr>
+              <tr><td>45</td><td>101101₂</td><td>140₅</td><td>2D₁₆</td></tr>
+            </tbody>
+          </table>
+          <p class="note" style="margin-top:14px">ฐาน 5 เหมาะกับการเข้าใจแนวคิด “ครบ 5 แล้วทด” เหมือนฐาน 10 ที่ครบ 10 แล้วทด</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="convert" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>ตัวแปลงเลขฐาน</h2>
+          <div class="row">
+            <div>
+              <label for="inputNumber">กรอกเลข</label>
+              <input id="inputNumber" value="45" placeholder="เช่น 101101, 140, 45, 2D">
+            </div>
+            <div>
+              <label for="inputBase">เลขนี้อยู่ในฐาน</label>
+              <select id="inputBase">
+                <option value="2">ฐาน 2</option>
+                <option value="5">ฐาน 5</option>
+                <option value="10" selected>ฐาน 10</option>
+                <option value="16">ฐาน 16</option>
+              </select>
+            </div>
+          </div>
+          <button class="primary" style="margin-top:14px" id="convertBtn">แปลงเลขฐาน</button>
+          <div id="convertMessage"></div>
+          <div class="result-grid" id="results"></div>
+        </div>
+
+        <div class="card">
+          <h2>วิธีคิด</h2>
+          <div id="placeValue"></div>
+          <h3>การกระจายค่าประจำหลัก</h3>
+          <div class="mono" id="explainFrom">กรอกเลขแล้วกดแปลง</div>
+          <h3>ถ้าแปลงจากฐาน 10 ไปฐานอื่น</h3>
+          <div class="mono" id="explainTo">กรอกเลขแล้วกดแปลง</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="builder" class="panel">
+      <div class="card">
+        <h2>เกมสร้างตัวเลขจากค่าประจำหลัก</h2>
+        <p>เลือกฐาน แล้วปรับเลขแต่ละหลักเพื่อสร้างจำนวนเป้าหมายในฐาน 10</p>
+        <div class="row">
+          <div>
+            <label for="builderBase">เลือกฐาน</label>
+            <select id="builderBase">
+              <option value="2">ฐาน 2</option>
+              <option value="5">ฐาน 5</option>
+              <option value="16">ฐาน 16</option>
+            </select>
+          </div>
+          <div>
+            <label for="targetNum">เลขเป้าหมายฐาน 10</label>
+            <input id="targetNum" type="number" value="37" min="0" max="255">
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button class="primary" id="newTarget">สุ่มเป้าหมาย</button>
+          <button class="ghost" id="resetBuilder">เริ่มใหม่</button>
+          <button id="showBuilderAnswer">แสดงคำตอบ</button>
+        </div>
+
+        <div class="builder" id="builderGrid"></div>
+        <div id="builderOutput"></div>
+      </div>
+    </section>
+
+    <section id="quiz" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>แบบฝึกหัดสุ่ม</h2>
+          <p>แอพจะสุ่มโจทย์แปลงระหว่างฐาน 2, 5, 10 และ 16</p>
+          <button class="primary" id="newQuiz">สุ่มโจทย์ใหม่</button>
+          <div class="quiz-card">
+            <h3 id="quizQuestion">กดสุ่มโจทย์ใหม่เพื่อเริ่ม</h3>
+            <label for="quizAnswer">คำตอบของคุณ</label>
+            <input id="quizAnswer" placeholder="เช่น 1011 หรือ 2F">
+            <button class="primary" style="margin-top:12px" id="checkQuiz">ตรวจคำตอบ</button>
+            <button style="margin-top:12px" id="hintQuiz">ดูคำใบ้</button>
+            <div id="quizFeedback"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>คะแนน</h2>
+          <div class="score">
+            <span class="pill">ทำแล้ว: <span id="attempts">0</span></span>
+            <span class="pill">ถูก: <span id="correct">0</span></span>
+            <span class="pill">คะแนน: <span id="percent">0%</span></span>
+          </div>
+          <h3 style="margin-top:20px">เทคนิคตอบเร็ว</h3>
+          <ul>
+            <li>ฐาน 2 ใช้เฉพาะ 0 และ 1</li>
+            <li>ฐาน 5 ห้ามมีเลข 5, 6, 7, 8, 9</li>
+            <li>ฐาน 16 ใช้ A=10, B=11, C=12, D=13, E=14, F=15</li>
+            <li>ถ้างง ให้แปลงเป็นฐาน 10 ก่อน แล้วค่อยแปลงไปฐานปลายทาง</li>
+          </ul>
+          <div class="mono" id="quizSolution">เฉลยจะแสดงที่นี่หลังตรวจคำตอบ</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="footer">สร้างเพื่อการเรียนรู้เลขฐาน 2, 5, 10 และ 16</p>
+
+<script>
+const bases = [2,5,10,16];
+const digits = "0123456789ABCDEF";
+let quiz = null;
+let attempts = 0;
+let correct = 0;
+
+function toSubscriptBase(base){
+  const sub = {"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉"};
+  return String(base).split("").map(ch => sub[ch]).join("");
+}
+
+function normalize(s){ return String(s).trim().toUpperCase(); }
+
+function isValidForBase(s, base){
+  if(!s) return false;
+  s = normalize(s);
+  for(const ch of s){
+    const v = digits.indexOf(ch);
+    if(v < 0 || v >= base) return false;
+  }
+  return true;
+}
+
+function parseBase(s, base){
+  s = normalize(s);
+  let value = 0;
+  for(const ch of s){
+    value = value * base + digits.indexOf(ch);
+  }
+  return value;
+}
+
+function convertFromDecimal(n, base){
+  if(n === 0) return "0";
+  let out = "";
+  while(n > 0){
+    out = digits[n % base] + out;
+    n = Math.floor(n / base);
+  }
+  return out;
+}
+
+function placeExpansion(s, base){
+  s = normalize(s);
+  const parts = [];
+  const values = [];
+  for(let i=0;i<s.length;i++){
+    const d = digits.indexOf(s[i]);
+    const power = s.length - 1 - i;
+    const place = Math.pow(base, power);
+    parts.push(`${s[i]}×${base}^${power}`);
+    values.push(`${d}×${place}`);
+  }
+  const total = parseBase(s, base);
+  return `${s}${toSubscriptBase(base)} = ${parts.join(" + ")}
+= ${values.join(" + ")}
+= ${total}${toSubscriptBase(10)}`;
+}
+
+function divisionSteps(n, base){
+  if(n === 0) return `0${toSubscriptBase(10)} = 0${toSubscriptBase(base)}`;
+  let lines = [];
+  let x = n;
+  let remainders = [];
+  while(x > 0){
+    const q = Math.floor(x/base);
+    const r = x % base;
+    remainders.push(digits[r]);
+    lines.push(`${x} ÷ ${base} = ${q} เศษ ${r}${r>=10 ? " ("+digits[r]+")" : ""}`);
+    x = q;
+  }
+  const ans = remainders.reverse().join("");
+  return `${lines.join("\n")}
+
+อ่านเศษจากล่างขึ้นบน
+${n}${toSubscriptBase(10)} = ${ans}${toSubscriptBase(base)}`;
+}
+
+function renderPlaceCards(s, base){
+  s = normalize(s);
+  let html = `<div class="digit-map">`;
+  for(let i=0;i<s.length;i++){
+    const d = digits.indexOf(s[i]);
+    const power = s.length - 1 - i;
+    const place = Math.pow(base, power);
+    html += `<div class="digit-card">
+      <div class="place">${base}<sup>${power}</sup> = ${place}</div>
+      <div class="digit">${s[i]}</div>
+      <div class="value">${d}×${place} = ${d*place}</div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function convert(){
+  const input = normalize(document.getElementById("inputNumber").value);
+  const base = Number(document.getElementById("inputBase").value);
+  const msg = document.getElementById("convertMessage");
+  const results = document.getElementById("results");
+
+  msg.innerHTML = "";
+  results.innerHTML = "";
+
+  if(!isValidForBase(input, base)){
+    msg.innerHTML = `<div class="error">เลข "${input}" ใช้ไม่ได้ในฐาน ${base} กรุณาตรวจตัวเลขอีกครั้ง</div>`;
+    document.getElementById("explainFrom").textContent = "ยังไม่สามารถอธิบายได้ เพราะเลขที่ป้อนไม่ถูกต้อง";
+    document.getElementById("explainTo").textContent = "-";
+    document.getElementById("placeValue").innerHTML = "";
+    return;
+  }
+
+  const dec = parseBase(input, base);
+  msg.innerHTML = `<div class="success">อ่านค่าได้เป็น ${dec}${toSubscriptBase(10)}</div>`;
+
+  bases.forEach(b => {
+    const value = b === 10 ? String(dec) : convertFromDecimal(dec, b);
+    results.innerHTML += `<div class="result-box">
+      <div class="base-label">ฐาน ${b}</div>
+      <div class="big">${value}${toSubscriptBase(b)}</div>
+    </div>`;
+  });
+
+  document.getElementById("placeValue").innerHTML = renderPlaceCards(input, base);
+  document.getElementById("explainFrom").textContent = placeExpansion(input, base);
+  const toBase = base === 10 ? 2 : base;
+  document.getElementById("explainTo").textContent =
+    bases.filter(b => b !== 10).map(b => divisionSteps(dec, b)).join("\n\n----------------\n\n");
+}
+
+function tabSwitch(){
+  document.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+}
+
+function builderPlaces(base, target){
+  let places = [];
+  let p = 1;
+  while(p <= Math.max(1,target)){
+    places.unshift(p);
+    p *= base;
+  }
+  while(places.length < 4) places.unshift(places[0]*base);
+  if(places.length > 8) places = places.slice(-8);
+  return places;
+}
+
+function renderBuilder(answer=false){
+  const base = Number(document.getElementById("builderBase").value);
+  const target = Math.max(0, Number(document.getElementById("targetNum").value || 0));
+  const places = builderPlaces(base, Math.max(target,1));
+  const answerDigits = convertFromDecimal(target, base).padStart(places.length,"0");
+  const grid = document.getElementById("builderGrid");
+  grid.innerHTML = "";
+
+  let placeRow = `<div class="builder-row"><div class="builder-label">ค่าหลัก</div>`;
+  places.forEach(p => placeRow += `<div class="chip">${p}</div>`);
+  placeRow += `</div>`;
+
+  let digitRow = `<div class="builder-row"><div class="builder-label">เลข</div>`;
+  places.forEach((p, i) => {
+    let d = answer ? answerDigits[i] : "0";
+    digitRow += `<div class="chip digit-select" data-base="${base}" data-place="${p}" data-digit="${d}">${d}</div>`;
+  });
+  digitRow += `</div>`;
+
+  grid.innerHTML = placeRow + digitRow;
+  document.querySelectorAll(".digit-select").forEach(el => {
+    el.addEventListener("click", () => {
+      const base = Number(el.dataset.base);
+      let d = digits.indexOf(el.dataset.digit);
+      d = (d + 1) % base;
+      el.dataset.digit = digits[d];
+      el.textContent = digits[d];
+      updateBuilderOutput();
+    });
+  });
+  updateBuilderOutput();
+}
+
+function updateBuilderOutput(){
+  const base = Number(document.getElementById("builderBase").value);
+  const target = Math.max(0, Number(document.getElementById("targetNum").value || 0));
+  const els = Array.from(document.querySelectorAll(".digit-select"));
+  let num = "";
+  let total = 0;
+  let calc = [];
+  els.forEach(el => {
+    const d = digits.indexOf(el.dataset.digit);
+    const p = Number(el.dataset.place);
+    num += el.dataset.digit;
+    total += d*p;
+    calc.push(`${d}×${p}`);
+  });
+  num = num.replace(/^0+(?=\w)/,"") || "0";
+  const ok = total === target;
+  document.getElementById("builderOutput").innerHTML = `
+    <div class="${ok ? "success":"note"}">
+      เลขที่สร้างได้: <strong>${num}${toSubscriptBase(base)}</strong><br>
+      วิธีคิด: ${calc.join(" + ")} = <strong>${total}${toSubscriptBase(10)}</strong><br>
+      เป้าหมาย: <strong>${target}${toSubscriptBase(10)}</strong>
+      ${ok ? "<br>ยอดเยี่ยม! ตรงกับเป้าหมายแล้ว" : "<br>ยังไม่ตรง ลองปรับเลขแต่ละหลักต่อ"}
+    </div>`;
+}
+
+function newTarget(){
+  document.getElementById("targetNum").value = Math.floor(Math.random()*128)+1;
+  renderBuilder(false);
+}
+
+function makeQuiz(){
+  const fromBase = bases[Math.floor(Math.random()*bases.length)];
+  let toBase = bases[Math.floor(Math.random()*bases.length)];
+  while(toBase === fromBase) toBase = bases[Math.floor(Math.random()*bases.length)];
+  const n = Math.floor(Math.random()*120)+1;
+  const from = fromBase === 10 ? String(n) : convertFromDecimal(n, fromBase);
+  const ans = toBase === 10 ? String(n) : convertFromDecimal(n, toBase);
+  quiz = {n, fromBase, toBase, from, ans};
+  document.getElementById("quizQuestion").textContent =
+    `แปลง ${from}${toSubscriptBase(fromBase)} เป็นฐาน ${toBase}`;
+  document.getElementById("quizAnswer").value = "";
+  document.getElementById("quizFeedback").innerHTML = "";
+  document.getElementById("quizSolution").textContent = "เฉลยจะแสดงที่นี่หลังตรวจคำตอบ";
+}
+
+function checkQuiz(){
+  if(!quiz) makeQuiz();
+  const user = normalize(document.getElementById("quizAnswer").value);
+  const ok = user === quiz.ans;
+  attempts++;
+  if(ok) correct++;
+  document.getElementById("attempts").textContent = attempts;
+  document.getElementById("correct").textContent = correct;
+  document.getElementById("percent").textContent = Math.round(correct/attempts*100) + "%";
+  document.getElementById("quizFeedback").innerHTML =
+    `<div class="${ok ? "success":"error"}">${ok ? "ถูกต้อง!" : `ยังไม่ถูก คำตอบคือ ${quiz.ans}${toSubscriptBase(quiz.toBase)}`}</div>`;
+  document.getElementById("quizSolution").textContent =
+    `${quiz.from}${toSubscriptBase(quiz.fromBase)} แปลงเป็นฐาน 10:
+${placeExpansion(quiz.from, quiz.fromBase)}
+
+จากนั้นแปลง ${quiz.n}${toSubscriptBase(10)} เป็นฐาน ${quiz.toBase}:
+${quiz.toBase === 10 ? `${quiz.n}${toSubscriptBase(10)}` : divisionSteps(quiz.n, quiz.toBase)}`;
+}
+
+function hintQuiz(){
+  if(!quiz) makeQuiz();
+  document.getElementById("quizFeedback").innerHTML =
+    `<div class="note">คำใบ้: แปลง ${quiz.from}${toSubscriptBase(quiz.fromBase)} เป็นฐาน 10 ก่อน แล้วค่อยแปลงเป็นฐาน ${quiz.toBase}</div>`;
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  tabSwitch();
+  document.getElementById("convertBtn").addEventListener("click", convert);
+  document.getElementById("inputNumber").addEventListener("input", convert);
+  document.getElementById("inputBase").addEventListener("change", convert);
+
+  document.getElementById("builderBase").addEventListener("change", ()=>renderBuilder(false));
+  document.getElementById("targetNum").addEventListener("input", ()=>renderBuilder(false));
+  document.getElementById("newTarget").addEventListener("click", newTarget);
+  document.getElementById("resetBuilder").addEventListener("click", ()=>renderBuilder(false));
+  document.getElementById("showBuilderAnswer").addEventListener("click", ()=>renderBuilder(true));
+
+  document.getElementById("newQuiz").addEventListener("click", makeQuiz);
+  document.getElementById("checkQuiz").addEventListener("click", checkQuiz);
+  document.getElementById("hintQuiz").addEventListener("click", hintQuiz);
+
+  convert();
+  renderBuilder(false);
+  makeQuiz();
+});
+</script>
+</body>
+</html>
